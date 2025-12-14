@@ -150,18 +150,34 @@ void readInputFile()
     // Get the file name from user
     char fileName[256];
     printf("Enter the file name: ");
-    scanf("%s", fileName);
+    if (scanf("%255s", fileName) != 1) {
+        printf("Error reading file name!\n");
+        return;
+    }
 
     char first, second, tmp;
     int firstIndex, secondIndex, intensity;
 
     FILE* inputFile = fopen(fileName, "r");
 
+    // Check if file opened successfully
+    if (inputFile == NULL) {
+        printf("Error: Could not open file '%s'\n", fileName);
+        return;
+    }
+
     // Read information from the input file
     while(fscanf(inputFile, " %c%c%c%c%d", &first, &tmp, &second, &tmp, &intensity) == 5)
     {
         firstIndex = first - 'A';
         secondIndex = second - 'A';
+        
+        // Validate indices are within bounds (A-Z)
+        if (firstIndex < 0 || firstIndex >= 26 || secondIndex < 0 || secondIndex >= 26) {
+            printf("Warning: Invalid city characters in input file. Skipping invalid entry.\n");
+            continue;
+        }
+        
         isExists[firstIndex] = isExists[secondIndex] = 1;
         adjacencyMatrix[firstIndex][secondIndex] = adjacencyMatrix[secondIndex][firstIndex] = intensity;
     }
@@ -235,7 +251,13 @@ int showMenuAndGetChoice()
         printf("4 - Exit\n");
         printf("\nEnter your choice: ");
 
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1) {
+            // Clear invalid input from buffer
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF);
+            printf("\nInvalid input! Please enter a number.\n");
+            continue;
+        }
 
         if(1 <= choice && choice <= 4)
         {
@@ -243,7 +265,7 @@ int showMenuAndGetChoice()
         }
         else
         {
-            printf("\nWrong choice! Please enter again.");
+            printf("\nWrong choice! Please enter again.\n");
         }
     }
 
@@ -273,9 +295,28 @@ void shortestPath()
     // Get source and destination cities from the user
     char sourceChar, destinationChar;
     printf("Enter the source vertex: ");
-    scanf(" %c", &sourceChar);
+    if (scanf(" %c", &sourceChar) != 1) {
+        printf("Error reading source vertex!\n");
+        return;
+    }
+    
+    // Validate source is within A-Z range
+    if (sourceChar < 'A' || sourceChar > 'Z') {
+        printf("Error: Source vertex must be an uppercase letter (A-Z)!\n");
+        return;
+    }
+    
     printf("Enter the destination vertex: ");
-    scanf(" %c", &destinationChar);
+    if (scanf(" %c", &destinationChar) != 1) {
+        printf("Error reading destination vertex!\n");
+        return;
+    }
+    
+    // Validate destination is within A-Z range
+    if (destinationChar < 'A' || destinationChar > 'Z') {
+        printf("Error: Destination vertex must be an uppercase letter (A-Z)!\n");
+        return;
+    }
 
     // Since we use 0-indexed indices, convert chars to integers
     int source = sourceChar - 'A';
